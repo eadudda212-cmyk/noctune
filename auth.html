@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noctune · Вход через Google</title>
+  <style>
+    body { margin: 0; background: #050507; color: #fff; font-family: -apple-system, Segoe UI, Roboto, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 20px; }
+    .box { background: #121216; border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; padding: 28px 24px; max-width: 390px; width: 100%; }
+    h2 { margin: 0 0 8px; font-size: 20px; }
+    p { margin: 0 0 16px; color: #a1a1aa; font-size: 13.5px; line-height: 1.5; }
+    .btn { display: inline-block; padding: 11px 22px; border-radius: 999px; background: #fff; color: #000; font-weight: 800; text-decoration: none; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2 id="st">Завершаем вход в Noctune...</h2>
+    <p id="sub">Получаем профиль из Google</p>
+    <a id="openBtn" class="btn" href="#" style="display:none;">Открыть Noctune</a>
+  </div>
+  <script>
+    (async () => {
+      const h = new URLSearchParams(location.hash.slice(1));
+      const tok = h.get('access_token');
+      if (!tok) {
+        document.getElementById('st').textContent = 'Вход отменён';
+        document.getElementById('sub').textContent = 'Токен Google не получен. Вернись в Noctune и попробуй снова.';
+        return;
+      }
+      try {
+        const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: 'Bearer ' + tok }
+        });
+        const u = await r.json();
+        const q = new URLSearchParams({
+          name: u.name || u.given_name || 'User',
+          email: u.email || '',
+          picture: u.picture || ''
+        });
+        const deep = 'noctune://auth?' + q.toString();
+        document.getElementById('st').textContent = 'Вход через Google выполнен!';
+        document.getElementById('sub').textContent = 'Возвращаем тебя в приложение Noctune...';
+        const btn = document.getElementById('openBtn');
+        btn.href = deep;
+        btn.style.display = 'inline-block';
+        location.href = deep;
+      } catch (e) {
+        document.getElementById('st').textContent = 'Ошибка Google API';
+        document.getElementById('sub').textContent = String(e);
+      }
+    })();
+  </script>
+</body>
+</html>
